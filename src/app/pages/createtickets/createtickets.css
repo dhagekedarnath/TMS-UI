@@ -1,0 +1,106 @@
+.btn-xs {
+    padding: 0.15rem 0.35rem !important;
+    font-size: 0.65rem !important;
+    line-height: 1.1 !important;
+    border-radius: 0.2rem !important;
+}
+
+.tm-timeline {
+    position: relative;
+    margin-left: 1rem;
+    padding-left: 2rem;
+}
+
+.tm-timeline::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dcdcdc;
+
+}
+
+.tm-item {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.tm-dot {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 3px white;
+    font-size: 12px;
+}
+
+.tm-card {
+    margin-left: 2.5rem;
+    background: white;
+    border-radius: 0.5rem;
+    border: 1px solid #e3e3e3;
+    padding: 1rem 1.2rem;
+}
+
+.tm-desc {
+    background: #f8f9fa;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.4rem;
+    border: 1px slid #e3e3e3;
+}
+
+.badge.status-open {
+    background-color: var(--bs-secondary) !important;
+}
+
+.badge.status-inprog {
+    background-color: var(--bs-info) !important;
+    color: #252529;
+}
+
+.badge.status-completed {
+    background-color: var(--bs-success) !important;
+}
+
+.badge.status-assigned {
+    background-color: var(--bs-warning) !important;
+    color: #212529;
+}
+
+.badge.status-pending {
+    background-color: var(--bs-secondary) !important;
+}
+
+.tm-dot.primary {
+    background-color: var(--bs-primary) !important;
+}
+
+.tm-dot.info {
+    background-color: var(--bs-info) !important;
+    color: #252529;
+}
+
+.tm-dot.success {
+    background-color: var(--bs-success) !important;
+}
+
+.tm-dot.warning {
+    background-color: var(--bs-warning) !important;
+    color: #252529;
+}
+
+.tm-dot.secondary {
+    background-color: var(--bs-secondary) !important;
+
+}
+
+.tm-dot.dark {
+    background-color: var(--bs-dark) !important;
+
+}

@@ -1,0 +1,256 @@
+@if(taskList() === null) {
+<div class="alert alert-info">Loading tickets...</div>
+}
+@else if(taskList()!.length == 0) {
+<div class="alert alert-warning" role="alert">
+    <button class="btn btn-primary mt-1 float-end" (click)="openModal()">Create Ticket</button>
+    <h5>No ticket found. Please create a new ticket.</h5>
+</div>
+}
+@else {
+<div class="container-fluid">
+    <div class="row p-2">
+        <div class="col-6 bs-success bs-success-rgb">
+            <h4><u>Tickets</u></h4>
+        </div>
+        <div class="col-6 text-end">
+            <button class="btn btn-primary" (click)="openModal()">Create Ticket</button>
+        </div>
+    </div>
+
+    <table id="tblCreateTickets" class="table table-light table-striped table-bordered">
+        <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">Title</th>
+                <th scope="col">Description</th>
+                <th scope="col">Created Date</th>
+                <th scope="col">Due Date</th>
+                <th scope="col">Ticket Assigned To</th>
+                <th scope="col">Priority</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="text-center">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for(item of taskList(); track $index){
+            <tr>
+                <th scope="row">{{$index +1 }}</th>
+                <td>{{ item.title }}</td>
+                <td>{{ item.description }}</td>
+                <td>{{ item.createdDate | date: 'dd-MM-yyyy':'UTC' }}</td>
+                <td>{{ item.dueDate | date: 'dd-MM-yyyy':'UTC' }}</td>
+                <td>{{ item.email }}</td>
+                <td>{{ item.priority }}</td>
+                <td>
+                    @if (item.status === 'Completed') {
+                    <span class="badge bg-success">{{ item.status }}</span>
+                    } @else if (item.status === 'Assigned') {
+                    <span class="badge bg-warning">{{ item.status }}</span>
+                    } @else if (item.status === 'In Progress') {
+                    <span class="badge bg-primary">{{ item.status }}</span>
+                    } @else if (item.status === 'Pending') {
+                    <span class="badge bg-secondary">{{ item.status }}</span>
+                    } @else {
+                    <span class="badge bg-dark">{{ item.status }}</span>
+                    }
+                </td>
+                <td class="text-center">
+                    <button class="btn btn-sm btn-info btn-xs" (click)="assignTicket(item)">Assign Ticket</button> ||
+                    <button class="btn btn-sm btn-primary btn-xs" (click)="updateTicket(item)">Edit</button> ||
+                    <button class="btn btn-sm btn-success btn-xs" (click)="viewHistory(item.id)">View History</button>
+                    ||
+                    <button class="btn btn-sm btn-danger btn-xs" (click)="deleteTicket(item.id)">Delete</button>
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+</div>
+}
+
+<!-- Ticket Modal -->
+<div class="modal" id="myModel">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                @if(ticketForm.value.id != 0) {
+                <h4 class="modal-title">Update Ticket</h4>
+                } @else {
+                <h4 class="modal-title">Add New Ticket</h4>
+                }
+                <button type="button" class="btn-close" (click)="closeModel()"></button>
+            </div>
+
+            <form [formGroup]="ticketForm" (ngSubmit)="onSubmit()">
+                <div class="modal-body">
+
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <input type="text" class="form-control" formControlName="title"
+                                placeholder="Enter ticket title">
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <input type="text" class="form-control" formControlName="description"
+                                placeholder="Enter ticket description">
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <select class="form-select" formControlName="priority">
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <input type="date" class="form-control" formControlName="dueDate">
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <select class="form-select" formControlName="status">
+                                <option value="Open">Open</option>
+                                <option value="Completed">Completed</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Assigned">Assigned</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        @if(ticketForm.value.id == 0) {
+                        <button type="submit" [disabled]="ticketForm.invalid" class="btn btn-primary">Create
+                            Ticket</button>
+                        } @else {
+                        <button type="submit" [disabled]="ticketForm.invalid" class="btn btn-primary">Update
+                            Ticket</button>
+                        }
+                        <button type="button" class="btn btn-danger" (click)="closeModel()">Close</button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Assign Ticket Modal -->
+<div class="modal" id="ticketAssignModel">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Assign Ticket</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                    (click)="closeTicketAssignModel()"></button>
+            </div>
+
+            <form [formGroup]="ticketAssignForm" (ngSubmit)="onTicketAssignSubmit()">
+                <div class="modal-body">
+
+                    <input type="text" class="form-control mt-3" formControlName="title">
+                    <input type="text" class="form-control mt-3" formControlName="description" readonly>
+                    <input type="date" class="form-control mt-3" formControlName="dueDate">
+
+                    <select class="form-select mt-3" formControlName="name" (change)="onUserChange($event)">
+                        @for(user of userDetails(); track $index) {
+                        <option [value]="user.email">{{ user.name }}</option>
+                        }
+                    </select>
+
+                    <input type="text" class="form-control mt-3" formControlName="email">
+
+                    <select class="form-select mt-3" formControlName="status">
+                        <option value="Assigned">Assigned</option>
+                        <option value="Completed">Completed</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Pending">Pending</option>
+                    </select>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <button type="button" class="btn btn-danger" (click)="closeTicketAssignModel()">Close</button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Ticket History Modal -->
+<div class="modal modal-xl modal-dialog-centered" id="ticketHistoryModel">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">Ticket History</h4>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                (click)="closeTicketHistoryModal()"></button>
+        </div>
+
+        <div class="modal-body">
+            @if(ticketHistory().length === 0) {
+            <div class="alert alert-info mb-0">No history entries found for this ticket.</div>
+            } @else {
+            <div class="tm-timeline">
+                <ul class="list-unstyled mb-0">
+                    @for(item of ticketHistory(); track $index) {
+                    <li class="tm-item">
+                        <div class="tm-dot {{dotClass(item)}}">
+                            <i class="{{iconClass(item)}}"></i>
+                        </div>
+
+                        <div class="tm-card shadow-sm">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="fw-bold fs-6">{{cardTitle(item)}}</div>
+                                    <div class="mt-1 small text-muted d-flex-wrap gap-3">
+
+                                        <span><i class="bi bi-person-circle me-1"></i>{{item.updatedBy ||
+                                            item.createdBy}}</span>
+
+                                        <span><i class="bi bi-clock me-1"></i>{{item.updatedDate || item.createdDate
+                                            |date: 'dd-MMMM-yyyy HH:mm'}}</span>
+                                        <span><i class="bi bi-envelope me-1"></i>{{item.email}}</span>
+                                    </div>
+                                </div>
+                                <span class="badge rounded-pill {{statusClass(item.status)}}">{{item.status}}</span>
+                            </div>
+
+                            <!--Ticket details grid-->
+                            <div class="row mt-3 g-2 small text-dark">
+                                <div class="col-sm-6 col-md-3"><strong>Title:</strong>{{item.title}}</div>
+                                <div class="cos-sm-6 col-md-3">
+                                    <strong>Due:</strong>{{item.dueDate | date: 'dd-MMM-yyyy'}}
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <strong>Created:</strong> {{item.createdDate | date: 'dd-MMM-yyyy HH:mm'}}
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <strong>Updated:</strong> {{item.updatedDate | date: 'dd-MMM-yyyy HH:mm'}}
+                                </div>
+                            </div>
+
+                            @if(item.description) {
+                            <div class="mt-3">
+                                <div class="small text-muted"> Description</div>
+                                <div class="tm-desc"> {{item.description}}</div>
+                            </div>
+                            }
+                        </div>
+                    </li>
+                    }
+                </ul>
+            </div>
+            }
+        </div>
+    </div>
+</div>

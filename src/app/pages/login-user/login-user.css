@@ -1,0 +1,71 @@
+.login-card{
+    width: 420px;
+    background: #0a192f;
+    border-radius: 18px;
+    padding: 35px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+.form-control{
+    height: 50px;
+    border-radius: 10px;
+    padding-left: 45px;
+}
+
+.input-icon{
+    position: absolute;
+    left:15px;
+    top:12px;
+    font-size: 20px;
+    opacity: 0.6;
+}
+
+.btn-garadient{
+    background: linear-gradient(45deg, #3b76ef, #6246ea);
+    border: none;
+    height: 50px;
+    border-radius: 10px;
+    font-size: 17px;
+}
+
+.btn-social{
+    height: 45px;
+    border-radius: 10px;
+}
+
+hr.divider{
+    border: none;
+    border-top: 1px solid #ddd;
+    margin: 25px 0;
+}
+
+.divider-text{
+    position: relative;
+    top:-18px;
+    background: #fff;
+    padding: 0 12px;
+    color: #888;
+    font-size: 14px;
+}
+
+
+.welcome-title{
+    color: #fff;;
+}
+.brand-t{
+    color:#ff9933
+}
+.brand-m{
+    color:#ffffff
+}
+.brand-s{
+    color:#138808
+}
+
+.brand{
+    margin-left: 0.5em;
+    letter-spacing: 1px;
+}
+.brand span{
+    display: inline-block;
+}

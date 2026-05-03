@@ -1,0 +1,132 @@
+@if(getAllUsers()==null)
+{
+<div class="alert alert-info">Loading users...</div>
+}@else if(getAllUsers()!.length==0)
+{
+<div class="alert alert-warning" role="alert">
+    <button class="btn btn-primary mt-1 float-end" (click)="openModal()">Create User</button>
+    <h5>NO users found.Please create a new users.</h5>
+</div>
+}@else {
+<div class="container-fluid">
+    <div class="row p-2">
+        <div class=" col-6 bs-success bs-success-rgb">
+            <h4><u>User List</u></h4>
+        </div>
+        <div class="col-6 text-end">
+            <button class="btn btn-primary" (click)="openModal()"> Create User</button>
+        </div>
+    </div>
+    <table class="table table-light table-striped table-bordered">
+        <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">Name</th>
+                <th scope="col"> Email</th>
+                <th scope="col"> Role</th>
+                <th scope="col"> Created Date</th>
+                <th scope="col"> Updated Date</th>
+                <th scope="col">User Status</th>
+                <th scope="col" class="text-center"> Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for(item of getAllUsers(); track $index)
+            {
+            <tr>
+                <th scope="row">{{$index +1}}</th>
+                <td scope="row">{{item.name}}</td>
+                <td scope="row">{{item.email}}</td>
+                <td scope="row">{{item?.role }}</td>
+                <td scope="row">{{item?.createdDate | date: 'dd-MM-yyyy': 'UTC'}}</td>
+                <td scope="row">{{item.updatedDate | date: 'dd-MM-yyyy': 'UTC'}}</td>
+                <td>
+                    @if(item.isDeleted===false)
+                    {
+                    <span class="badge bg-success">Active</span>
+                    }@else {
+                    <span class="badge bg-danger">InActive</span>
+                    }
+                </td>
+                <td class="text-center">
+                    <button class="btn btn-sm btn-primary" (click)="updateUser(item)">Edit</button> ||
+                    <button class="btn btn-sm btn-danger" (click)="deleteUser(item.userId)">Delete</button>
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+</div>
+}
+<div class="modal" id="myModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                @if(userForm.value.userId!=0)
+                {
+                <h4 class="modal-title">Update User</h4>
+                }@else {
+                <h4 class="modal-title"> Add New User</h4>
+                }
+                <button type="button" class="btn-close" data-bs-dissmiss="modal" (click)="closeModel()"></button>
+            </div>
+            <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+                <div class="modal-body">
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <input type="text" class="form-control" id="userName" formControlName="name"
+                                placeholder="Enter User name" />
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <input type="text" class="form-control" id="userEmail" formControlName="email"
+                                placeholder="Enter User email" />
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <input type="text" class="form-control" id="userPassword" formControlName="password"
+                                placeholder="Enter User password" />
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <select class="form-select" aria-label="Default select example" formControlName="role">
+                                <option value="Employee" selected>Employee</option>
+                                <option value="Manager">Manager</option>
+                                <option value="Admin" selected>Admin</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center mt-3 gap-2">
+                        <label class="form-check-lable me-2" for="userStaus">isDeleted</label>
+                        <div class="form-check form-swithh m-0">
+                            <input class=" form-check-input" type="checkbox" id="userStatus"
+                                formControlName="isDeleted" />
+                        </div>
+                    </div>
+                    <!--modal footer-->
+                    <div class="modal-footer">
+                        @if(userForm.value.userId==0)
+                        {
+                        <button type="submit" [disabled]="userForm.invalid" class="btn btn-primary">Save</button>
+                        }@else {
+                        <button type="submit" [disabled]="userForm.invalid" class="btn btn-primary">Update</button>
+                        }
+                        <button type="button" class="btn btn-danger" data-bs-dissmiss="modal"
+                            (click)="closeModel()">Close</button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+</div>
